@@ -12,7 +12,7 @@ async function bootstrap() {
 
   const app = createApp({ repo, whatsapp, scheduler, config });
 
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, '0.0.0.0', () => {
     console.log(`\n✨ Personal Khata & Alert Server running at http://localhost:${config.port}`);
     console.log(
       `📦 Database mode: ${repo.mode === 'supabase' ? 'Supabase (PostgreSQL)' : 'Local Preview JSON (set SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in .env for Supabase)'}`

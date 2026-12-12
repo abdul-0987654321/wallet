@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: khata-wallet
+    runtime: node
+    plan: free
+    buildCommand: npm run install:backend
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: WHATSAPP_TARGET_NUMBER
+        sync: false
+      - key: WHATSAPP_AUTH_DIR
+        value: ./baileys_auth_info
+      - key: WHATSAPP_ENABLED
+        value: "true"
+      - key: ALERT_DAYS_BEFORE
+        value: "2"
+      - key: DUE_ALERT_CRON
+        value: "0 9 * * *"
+      - key: CUSTOM_REMINDER_CRON
+        value: "* * * * *"
+      - key: TZ
+        value: Asia/Karachi
+    # Note: Render Free tier has an ephemeral filesystem (WhatsApp QR session resets on redeploy).
+    # On a paid Render plan, attach a Persistent Disk at /var/data and set:
+    # WHATSAPP_AUTH_DIR=/var/data/baileys_auth_info

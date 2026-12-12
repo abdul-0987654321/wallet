@@ -118,3 +118,24 @@ Run the automated backend API & scheduler test suite:
 ```bash
 npm test
 ```
+
+---
+
+## Deploying on Render
+
+This repository includes a [`render.yaml`](render.yaml) Blueprint and root `postinstall` script for one-click or manual deployment on **Render**:
+
+1. Push your repository to GitHub (`main` branch).
+2. In the **Render Dashboard**, click **New + → Blueprint** (or **Web Service**) and connect `https://github.com/abdul-0987654321/wallet`.
+   - **Build Command**: `npm run install:backend` (or `npm install`)
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/api/health`
+3. Set the required environment variables in Render:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `WHATSAPP_TARGET_NUMBER` (e.g. `923001234567`)
+   - `TZ=Asia/Karachi`
+4. Open your live `https://<your-service>.onrender.com` URL, go to the **Alerts** tab, and scan the **WhatsApp QR code** displayed right inside the UI.
+
+> **Persistent WhatsApp Session Tip**: Render's Free tier resets local files on redeploy/sleep, which requires re-scanning the QR code in the **Alerts** tab. On a paid Render plan, attach a **Persistent Disk** mounted at `/var/data` and set `WHATSAPP_AUTH_DIR=/var/data/baileys_auth_info`.
+
