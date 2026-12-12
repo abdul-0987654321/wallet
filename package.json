@@ -1,0 +1,12 @@
+{
+  "name": "personal-khata-wallet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Luxury mobile-first Personal Khata, Loan, Bills, Income & Baileys WhatsApp Alert web app",
+  "scripts": {
+    "install:backend": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test"
+  }
+}

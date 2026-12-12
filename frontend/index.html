@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090F" />
+  <title>Khata Vault — Personal Khata, Loans & WhatsApp Alerts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07090F',
+            vault: '#0E1320',
+            champagne: '#D4AF37',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-obsidian text-slate-100 antialiased selection:bg-amber-400/20 selection:text-amber-200">
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <span>₨</span>
+        </div>
+        <div>
+          <h1 class="brand-title">Khata Vault</h1>
+          <p class="brand-subtitle">Personal Ledger &amp; Alerts</p>
+        </div>
+      </div>
+
+      <div class="header-pills">
+        <span id="dbModePill" class="status-pill status-pill--muted" title="Database Connection">
+          <span class="pill-dot"></span>
+          <span id="dbModeText">Connecting</span>
+        </span>
+        <button
+          id="waStatusPill"
+          type="button"
+          class="status-pill status-pill--muted"
+          title="WhatsApp Baileys Status"
+        >
+          <span class="pill-dot"></span>
+          <span id="waStatusText">WA</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="mainContent" class="app-main">
+      <!-- Views rendered dynamically by app.js -->
+    </main>
+
+    <!-- Floating Quick-Add (+) Action Button -->
+    <button
+      id="fabQuickAdd"
+      type="button"
+      class="fab-button"
+      aria-label="Quick Add Entry"
+      title="Quick Add (Loan, Bill, Income, Reminder)"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+
+    <!-- Fixed Bottom Mobile Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-item is-active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="2" />
+          <rect x="14" y="3" width="7" height="5" rx="2" />
+          <rect x="14" y="12" width="7" height="9" rx="2" />
+          <rect x="3" y="16" width="7" height="5" rx="2" />
+        </svg>
+        <span>Overview</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="ledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+        <span>Loans &amp; Bills</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="income">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+          <polyline points="17 6 23 6 23 12" />
+        </svg>
+        <span>Income</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span class="nav-label-wrap">
+          <span>Alerts</span>
+          <span id="navAlertBadge" class="nav-badge hidden">0</span>
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Quick-Add / Edit Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="sheetTitle" class="sheet-title">Quick Add</h2>
+        <button id="closeSheetBtn" type="button" class="icon-btn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="sheetTypeTabs" class="sheet-type-tabs">
+        <button type="button" class="type-chip is-active" data-form-type="loan">Loan / Udhaar</button>
+        <button type="button" class="type-chip" data-form-type="bill">Bill / Due</button>
+        <button type="button" class="type-chip" data-form-type="income">Income</button>
+        <button type="button" class="type-chip" data-form-type="reminder">WA Alert</button>
+      </div>
+
+      <form id="quickAddForm" class="sheet-form"></form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

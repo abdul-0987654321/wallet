@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment & Secrets
+.env
+backend/.env
+*.local
+
+# Baileys WhatsApp Session & Auth Keys (NEVER commit)
+baileys_auth_info/
+backend/baileys_auth_info/
+auth_info_baileys/
+
+# Local preview fallback storage
+backend/data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
