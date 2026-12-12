@@ -2,6 +2,7 @@ import { loadConfig } from './config.js';
 import { createRepository } from './db/index.js';
 import { WhatsAppService } from './services/whatsapp.js';
 import { AlertScheduler } from './services/scheduler.js';
+import { KeepAliveService } from './services/keepAlive.js';
 import { createApp } from './app.js';
 
 async function bootstrap() {
@@ -9,14 +10,20 @@ async function bootstrap() {
   const repo = createRepository(config);
   const whatsapp = new WhatsAppService(config);
   const scheduler = new AlertScheduler(repo, whatsapp, config);
+  const keepAlive = new KeepAliveService(config);
 
-  const app = createApp({ repo, whatsapp, scheduler, config });
+  const app = createApp({ repo, whatsapp, scheduler, keepAlive, config });
 
   const server = app.listen(config.port, '0.0.0.0', () => {
+    const addr = server.address();
+    if (addr && typeof addr === 'object') {
+      keepAlive.setPort(addr.port);
+    }
     console.log(`\n✨ Personal Khata & Alert Server running at http://localhost:${config.port}`);
     console.log(
       `📦 Database mode: ${repo.mode === 'supabase' ? 'Supabase (PostgreSQL)' : 'Local Preview JSON (set SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in .env for Supabase)'}`
     );
+    keepAlive.start();
   });
 
   // Start cron schedules and Baileys WhatsApp connection
@@ -28,6 +35,7 @@ async function bootstrap() {
   const shutdown = async () => {
     console.log('\nShutting down gracefully...');
     scheduler.stop();
+    keepAlive.stop();
     await whatsapp.shutdown();
     server.close(() => process.exit(0));
   };

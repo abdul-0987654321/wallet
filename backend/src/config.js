@@ -49,6 +49,14 @@ export function loadConfig(overrides = {}) {
     alertDaysBefore: Math.max(0, Number(overrides.alertDaysBefore ?? process.env.ALERT_DAYS_BEFORE ?? 2)),
     dueAlertCron: overrides.dueAlertCron ?? process.env.DUE_ALERT_CRON ?? '0 9 * * *',
     customReminderCron: overrides.customReminderCron ?? process.env.CUSTOM_REMINDER_CRON ?? '* * * * *',
+    keepAliveEnabled: (overrides.keepAliveEnabled ?? process.env.KEEP_ALIVE_ENABLED ?? 'true') !== 'false',
+    keepAliveCron: overrides.keepAliveCron ?? process.env.KEEP_ALIVE_CRON ?? '*/5 * * * *',
+    keepAliveUrl: (
+      overrides.keepAliveUrl ??
+      process.env.KEEP_ALIVE_URL ??
+      process.env.RENDER_EXTERNAL_URL ??
+      ''
+    ).trim(),
     timezone: overrides.timezone ?? process.env.TZ ?? 'Asia/Karachi',
   };
 }

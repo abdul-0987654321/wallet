@@ -2,6 +2,7 @@ import { api } from './api.js';
 import {
   renderBillCard,
   renderIncomeCard,
+  renderKeepAliveCard,
   renderLoanCard,
   renderReminderCard,
   renderSummaryHero,
@@ -322,6 +323,7 @@ function renderIncomeView() {
 function renderAlertsView() {
   els.main.innerHTML = `
     ${renderWhatsappHub(state.health?.whatsapp, state.health?.scheduler?.lastSweepResult)}
+    ${renderKeepAliveCard(state.health?.ping)}
 
     <section class="flex flex-col gap-2.5">
       <div class="section-header">
@@ -697,6 +699,14 @@ els.main.addEventListener('click', async (e) => {
     } else if (action === 'wa-reset') {
       await api.reconnectWhatsapp(true);
       showToast('Session cleared. Scan new QR code.');
+      await refreshAll();
+    } else if (action === 'ping-now') {
+      const res = await api.triggerPingNow();
+      if (res.ok) {
+        showToast(`Ping OK (${res.ping?.lastLatencyMs ?? 0}ms)`);
+      } else {
+        showToast(res.ping?.lastError || 'Ping failed', true);
+      }
       await refreshAll();
     }
   } catch (err) {

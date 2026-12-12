@@ -56,4 +56,7 @@ export const api = {
     request('/api/whatsapp/test', { method: 'POST', body: JSON.stringify({ message, phone }) }),
   runDueCheckNow: (force = false) =>
     request('/api/whatsapp/run-due-check', { method: 'POST', body: JSON.stringify({ force }) }),
+
+  // Keep-Alive Ping
+  triggerPingNow: () => request('/api/ping/trigger', { method: 'POST' }),
 };

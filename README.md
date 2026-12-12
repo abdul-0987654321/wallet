@@ -136,6 +136,7 @@ This repository includes a [`render.yaml`](render.yaml) Blueprint and root `post
    - `WHATSAPP_TARGET_NUMBER` (e.g. `923001234567`)
    - `TZ=Asia/Karachi`
 4. Open your live `https://<your-service>.onrender.com` URL, go to the **Alerts** tab, and scan the **WhatsApp QR code** displayed right inside the UI.
+5. **5-Minute Keep-Alive Ping**: Automatically enabled (`KEEP_ALIVE_CRON=*/5 * * * *`), using Render's `RENDER_EXTERNAL_URL` (or `KEEP_ALIVE_URL`) to ping `/api/ping` every 5 minutes. Live ping count, latency, and a manual **Ping Server Now** button are visible in the **Alerts** tab.
 
 > **Persistent WhatsApp Session Tip**: Render's Free tier resets local files on redeploy/sleep, which requires re-scanning the QR code in the **Alerts** tab. On a paid Render plan, attach a **Persistent Disk** mounted at `/var/data` and set `WHATSAPP_AUTH_DIR=/var/data/baileys_auth_info`.
 

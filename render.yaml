@@ -25,6 +25,10 @@ services:
         value: "0 9 * * *"
       - key: CUSTOM_REMINDER_CRON
         value: "* * * * *"
+      - key: KEEP_ALIVE_ENABLED
+        value: "true"
+      - key: KEEP_ALIVE_CRON
+        value: "*/5 * * * *"
       - key: TZ
         value: Asia/Karachi
     # Note: Render Free tier has an ephemeral filesystem (WhatsApp QR session resets on redeploy).

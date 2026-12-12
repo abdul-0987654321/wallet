@@ -6,6 +6,7 @@ import path from 'node:path';
 import { loadConfig } from '../src/config.js';
 import { LocalStoreRepository } from '../src/db/localStore.js';
 import { AlertScheduler } from '../src/services/scheduler.js';
+import { KeepAliveService } from '../src/services/keepAlive.js';
 import { normalizePhoneToJid } from '../src/services/whatsapp.js';
 import { createApp } from '../src/app.js';
 
@@ -18,6 +19,7 @@ async function createTestContext() {
     whatsappEnabled: false,
     whatsappTargetNumber: '923001234567',
     alertDaysBefore: 2,
+    keepAliveCron: '*/5 * * * *',
     timezone: 'Asia/Karachi',
   });
 
@@ -44,21 +46,25 @@ async function createTestContext() {
   };
 
   const scheduler = new AlertScheduler(repo, mockWhatsapp, config);
-  const app = createApp({ repo, whatsapp: mockWhatsapp, scheduler, config });
+  const keepAlive = new KeepAliveService(config);
+  const app = createApp({ repo, whatsapp: mockWhatsapp, scheduler, keepAlive, config });
 
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
 
   const addr = server.address();
+  keepAlive.setPort(addr.port);
   const baseUrl = `http://127.0.0.1:${addr.port}`;
 
   return {
     baseUrl,
     repo,
     scheduler,
+    keepAlive,
     sentMessages,
     cleanup: async () => {
+      keepAlive.stop();
       await new Promise((resolve) => server.close(resolve));
       await fs.rm(tmpDir, { recursive: true, force: true });
     },
@@ -185,6 +191,28 @@ test('CRUD, summary aggregation, toggle status, and scheduler sweeps work end-to
     assert.equal(customSweep.processed, 1);
     assert.equal(customSweep.results[0].status, 'sent');
     assert.match(ctx.sentMessages[1].text, /Send invoice #1042/);
+  } finally {
+    await ctx.cleanup();
+  }
+});
+
+test('keep-alive 5-minute ping endpoints and trigger update ping metrics', async () => {
+  const ctx = await createTestContext();
+  try {
+    const pingRes = await api(ctx.baseUrl, '/api/ping');
+    assert.equal(pingRes.status, 200);
+    assert.equal(pingRes.data.pong, true);
+
+    const triggerRes = await api(ctx.baseUrl, '/api/ping/trigger', { method: 'POST' });
+    assert.equal(triggerRes.status, 200);
+    assert.equal(triggerRes.data.ok, true);
+    assert.equal(triggerRes.data.ping.totalPings, 1);
+    assert.equal(triggerRes.data.ping.lastStatus, 'ok');
+    assert.equal(triggerRes.data.ping.cronExpression, '*/5 * * * *');
+
+    const healthRes = await api(ctx.baseUrl, '/api/health');
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.data.ping.totalPings, 1);
   } finally {
     await ctx.cleanup();
   }

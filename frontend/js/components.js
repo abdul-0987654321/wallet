@@ -305,3 +305,64 @@ export function renderWhatsappHub(waStatus, lastSweepResult) {
     </section>
   `;
 }
+
+export function renderKeepAliveCard(ping) {
+  const enabled = ping?.enabled !== false;
+  const lastStatus = ping?.lastStatus || 'idle';
+  const badgeCls = !enabled
+    ? 'badge--neutral'
+    : lastStatus === 'error'
+      ? 'badge--overdue'
+      : lastStatus === 'ok'
+        ? 'badge--ok'
+        : 'badge--soon';
+  const badgeLabel = !enabled
+    ? 'DISABLED'
+    : lastStatus === 'ok'
+      ? `LIVE · ${ping.lastLatencyMs ?? 0}ms`
+      : lastStatus === 'error'
+        ? 'PING FAILED'
+        : 'SCHEDULED (5m)';
+
+  return `
+    <section class="glass-card flex flex-col gap-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="eyebrow">Render Keep-Alive Ping</span>
+          <h2 class="section-title mt-1">Auto-Ping Every 5 Minutes</h2>
+          <p class="entry-subtitle break-all">
+            Target: ${escapeHtml(ping?.targetUrl || '/api/ping')}
+          </p>
+        </div>
+        <span class="badge ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+      </div>
+
+      <div class="kpi-grid mt-0">
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>Total Pings</span></div>
+          <div class="kpi-value text-gold">${Number(ping?.totalPings || 0)}</div>
+          <div class="kpi-meta">Cron: ${escapeHtml(ping?.cronExpression || '*/5 * * * *')}</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label"><span>Last Ping</span></div>
+          <div class="kpi-value text-sm ${lastStatus === 'error' ? 'text-rose' : 'text-emerald'}">
+            ${ping?.lastPingAt ? escapeHtml(formatDateTime(ping.lastPingAt)) : 'Pending'}
+          </div>
+          <div class="kpi-meta">
+            ${ping?.lastLatencyMs != null ? `Latency: ${ping.lastLatencyMs}ms` : 'Waiting for first tick'}
+          </div>
+        </div>
+      </div>
+
+      ${
+        ping?.lastError
+          ? `<p class="m-0 text-xs text-rose-300">Error: ${escapeHtml(ping.lastError)}</p>`
+          : ''
+      }
+
+      <button type="button" class="secondary-btn" data-action="ping-now">
+        Ping Server Now
+      </button>
+    </section>
+  `;
+}
