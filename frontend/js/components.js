@@ -337,7 +337,7 @@ export function renderKeepAliveCard(ping) {
         <span class="badge ${badgeCls}">${escapeHtml(badgeLabel)}</span>
       </div>
 
-      <div class="kpi-grid mt-0">
+      <div class="kpi-grid kpi-grid--two mt-0">
         <div class="kpi-tile">
           <div class="kpi-label"><span>Total Pings</span></div>
           <div class="kpi-value text-gold">${Number(ping?.totalPings || 0)}</div>

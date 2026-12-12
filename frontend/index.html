@@ -38,30 +38,46 @@
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header">
-      <div class="brand-group">
-        <div class="brand-mark" aria-hidden="true">
-          <span>₨</span>
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <span>₨</span>
+          </div>
+          <div>
+            <h1 class="brand-title">Khata Vault</h1>
+            <p class="brand-subtitle">Personal Ledger &amp; Alerts</p>
+          </div>
         </div>
-        <div>
-          <h1 class="brand-title">Khata Vault</h1>
-          <p class="brand-subtitle">Personal Ledger &amp; Alerts</p>
-        </div>
-      </div>
 
-      <div class="header-pills">
-        <span id="dbModePill" class="status-pill status-pill--muted" title="Database Connection">
-          <span class="pill-dot"></span>
-          <span id="dbModeText">Connecting</span>
-        </span>
-        <button
-          id="waStatusPill"
-          type="button"
-          class="status-pill status-pill--muted"
-          title="WhatsApp Baileys Status"
-        >
-          <span class="pill-dot"></span>
-          <span id="waStatusText">WA</span>
-        </button>
+        <!-- Desktop Top Navigation (hidden on mobile) -->
+        <nav class="desktop-nav" aria-label="Desktop Navigation">
+          <button type="button" class="desktop-nav-item is-active" data-tab="overview">Overview</button>
+          <button type="button" class="desktop-nav-item" data-tab="ledger">Loans &amp; Bills</button>
+          <button type="button" class="desktop-nav-item" data-tab="income">Income</button>
+          <button type="button" class="desktop-nav-item" data-tab="alerts">
+            <span>Alerts</span>
+            <span id="desktopAlertBadge" class="nav-badge hidden">0</span>
+          </button>
+        </nav>
+
+        <div class="header-pills">
+          <span id="dbModePill" class="status-pill status-pill--muted" title="Database Connection">
+            <span class="pill-dot"></span>
+            <span id="dbModeText">Connecting</span>
+          </span>
+          <button
+            id="waStatusPill"
+            type="button"
+            class="status-pill status-pill--muted"
+            title="WhatsApp Baileys Status"
+          >
+            <span class="pill-dot"></span>
+            <span id="waStatusText">WA</span>
+          </button>
+          <button id="desktopQuickAdd" type="button" class="desktop-add-btn">
+            + Quick Add
+          </button>
+        </div>
       </div>
     </header>
 

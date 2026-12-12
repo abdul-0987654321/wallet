@@ -41,7 +41,9 @@ const els = {
   waStatusPill: document.getElementById('waStatusPill'),
   waStatusText: document.getElementById('waStatusText'),
   navAlertBadge: document.getElementById('navAlertBadge'),
+  desktopAlertBadge: document.getElementById('desktopAlertBadge'),
   fabQuickAdd: document.getElementById('fabQuickAdd'),
+  desktopQuickAdd: document.getElementById('desktopQuickAdd'),
   sheetBackdrop: document.getElementById('sheetBackdrop'),
   sheetTitle: document.getElementById('sheetTitle'),
   sheetTypeTabs: document.getElementById('sheetTypeTabs'),
@@ -107,11 +109,14 @@ function updateHeaderBadges() {
   }
 
   const alertCount = state.summary?.upcomingDueCount || 0;
-  if (alertCount > 0) {
-    els.navAlertBadge.textContent = String(alertCount);
-    els.navAlertBadge.classList.remove('hidden');
-  } else {
-    els.navAlertBadge.classList.add('hidden');
+  for (const badge of [els.navAlertBadge, els.desktopAlertBadge]) {
+    if (!badge) continue;
+    if (alertCount > 0) {
+      badge.textContent = String(alertCount);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
   }
 }
 
@@ -145,7 +150,7 @@ function manageQrPolling() {
 
 function setActiveTab(tab) {
   state.activeTab = tab;
-  document.querySelectorAll('.nav-item').forEach((btn) => {
+  document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.tab === tab);
   });
   renderActiveTab();
@@ -168,65 +173,69 @@ function renderOverview() {
   els.main.innerHTML = `
     ${renderSummaryHero(state.summary)}
 
-    <section class="flex flex-col gap-2.5">
-      <div class="section-header">
-        <h2 class="section-title">Upcoming &amp; Overdue Alerts</h2>
-        <button type="button" class="section-action" data-go-tab="alerts">WhatsApp Hub &rarr;</button>
-      </div>
-      ${
-        alerts.length
-          ? `<div class="item-list">
-              ${alerts
-                .slice(0, 4)
-                .map(
-                  (a) => `
-                  <div class="glass-card flex items-center justify-between gap-3 ${a.severity === 'overdue' ? 'border-rose-500/40' : ''}">
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <span class="badge ${a.severity === 'overdue' ? 'badge--overdue' : a.severity === 'due_today' ? 'badge--today' : 'badge--soon'}">
-                          ${a.severity === 'overdue' ? `OVERDUE ${Math.abs(a.days_left)}d` : a.days_left === 0 ? 'TODAY' : `IN ${a.days_left}d`}
-                        </span>
-                        <span class="text-[11px] uppercase tracking-wider text-slate-400">${escapeHtml(a.kind)}</span>
+    <div class="overview-grid">
+      <section class="flex flex-col gap-2.5">
+        <div class="section-header">
+          <h2 class="section-title">Active Loans &amp; Bills</h2>
+          <button type="button" class="section-action" data-go-tab="ledger">View All &rarr;</button>
+        </div>
+        ${
+          pendingLoans.length || unpaidBills.length
+            ? `<div class="item-list">
+                ${pendingLoans.map(renderLoanCard).join('')}
+                ${unpaidBills.map(renderBillCard).join('')}
+              </div>`
+            : `<div class="empty-state">All loans and bills are cleared! Tap + to log a new entry.</div>`
+        }
+      </section>
+
+      <div class="overview-side-stack">
+        <section class="flex flex-col gap-2.5">
+          <div class="section-header">
+            <h2 class="section-title">Upcoming &amp; Overdue Alerts</h2>
+            <button type="button" class="section-action" data-go-tab="alerts">WhatsApp Hub &rarr;</button>
+          </div>
+          ${
+            alerts.length
+              ? `<div class="item-list">
+                  ${alerts
+                    .slice(0, 4)
+                    .map(
+                      (a) => `
+                      <div class="glass-card flex items-center justify-between gap-3 ${a.severity === 'overdue' ? 'border-rose-500/40' : ''}">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="badge ${a.severity === 'overdue' ? 'badge--overdue' : a.severity === 'due_today' ? 'badge--today' : 'badge--soon'}">
+                              ${a.severity === 'overdue' ? `OVERDUE ${Math.abs(a.days_left)}d` : a.days_left === 0 ? 'TODAY' : `IN ${a.days_left}d`}
+                            </span>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400">${escapeHtml(a.kind)}</span>
+                          </div>
+                          <p class="m-0 mt-1 text-sm font-bold text-slate-100">${escapeHtml(a.title)}</p>
+                          <p class="m-0 text-xs text-slate-400">${escapeHtml(a.subtitle)} &middot; ${formatDate(a.due_date)}</p>
+                        </div>
+                        <div class="entry-amount ${a.severity === 'overdue' ? 'text-rose' : 'text-gold'}">${formatPkr(a.amount)}</div>
                       </div>
-                      <p class="m-0 mt-1 text-sm font-bold text-slate-100">${escapeHtml(a.title)}</p>
-                      <p class="m-0 text-xs text-slate-400">${escapeHtml(a.subtitle)} &middot; ${formatDate(a.due_date)}</p>
-                    </div>
-                    <div class="entry-amount ${a.severity === 'overdue' ? 'text-rose' : 'text-gold'}">${formatPkr(a.amount)}</div>
-                  </div>
-                `
-                )
-                .join('')}
-            </div>`
-          : `<div class="empty-state">No overdue or due-soon loans or bills right now.</div>`
-      }
-    </section>
+                    `
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="empty-state">No overdue or due-soon loans or bills right now.</div>`
+          }
+        </section>
 
-    <section class="flex flex-col gap-2.5">
-      <div class="section-header">
-        <h2 class="section-title">Active Loans &amp; Bills</h2>
-        <button type="button" class="section-action" data-go-tab="ledger">View All &rarr;</button>
+        <section class="flex flex-col gap-2.5">
+          <div class="section-header">
+            <h2 class="section-title">Recent Income</h2>
+            <button type="button" class="section-action" data-go-tab="income">View Log &rarr;</button>
+          </div>
+          ${
+            recentIncome.length
+              ? `<div class="item-list">${recentIncome.map(renderIncomeCard).join('')}</div>`
+              : `<div class="empty-state">No income logged yet. Tap + to record income.</div>`
+          }
+        </section>
       </div>
-      ${
-        pendingLoans.length || unpaidBills.length
-          ? `<div class="item-list">
-              ${pendingLoans.map(renderLoanCard).join('')}
-              ${unpaidBills.map(renderBillCard).join('')}
-            </div>`
-          : `<div class="empty-state">All loans and bills are cleared! Tap + to log a new entry.</div>`
-      }
-    </section>
-
-    <section class="flex flex-col gap-2.5">
-      <div class="section-header">
-        <h2 class="section-title">Recent Income</h2>
-        <button type="button" class="section-action" data-go-tab="income">View Log &rarr;</button>
-      </div>
-      ${
-        recentIncome.length
-          ? `<div class="item-list">${recentIncome.map(renderIncomeCard).join('')}</div>`
-          : `<div class="empty-state">No income logged yet. Tap + to record income.</div>`
-      }
-    </section>
+    </div>
   `;
 }
 
@@ -322,8 +331,10 @@ function renderIncomeView() {
 
 function renderAlertsView() {
   els.main.innerHTML = `
-    ${renderWhatsappHub(state.health?.whatsapp, state.health?.scheduler?.lastSweepResult)}
-    ${renderKeepAliveCard(state.health?.ping)}
+    <div class="alerts-top-grid">
+      ${renderWhatsappHub(state.health?.whatsapp, state.health?.scheduler?.lastSweepResult)}
+      ${renderKeepAliveCard(state.health?.ping)}
+    </div>
 
     <section class="flex flex-col gap-2.5">
       <div class="section-header">
@@ -518,13 +529,13 @@ function renderSheetForm() {
 }
 
 /* -------------------- Event Wiring -------------------- */
-document.querySelectorAll('.nav-item').forEach((btn) => {
+document.querySelectorAll('[data-tab]').forEach((btn) => {
   btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
 });
 
 els.waStatusPill.addEventListener('click', () => setActiveTab('alerts'));
 
-els.fabQuickAdd.addEventListener('click', () => {
+const handleOpenQuickAdd = () => {
   const defaultMode =
     state.activeTab === 'income'
       ? 'income'
@@ -534,7 +545,12 @@ els.fabQuickAdd.addEventListener('click', () => {
           ? 'bill'
           : 'loan';
   openSheet(defaultMode);
-});
+};
+
+els.fabQuickAdd.addEventListener('click', handleOpenQuickAdd);
+if (els.desktopQuickAdd) {
+  els.desktopQuickAdd.addEventListener('click', handleOpenQuickAdd);
+}
 
 els.closeSheetBtn.addEventListener('click', closeSheet);
 els.sheetBackdrop.addEventListener('click', (e) => {
