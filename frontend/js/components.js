@@ -244,6 +244,9 @@ export function renderWhatsappHub(waStatus, lastSweepResult) {
         ? 'badge--today'
         : 'badge--overdue';
 
+  const targetPhone = waStatus?.targetNumber || '';
+  const connectedPhone = waStatus?.connectedUser?.phone || '';
+
   return `
     <section class="glass-card flex flex-col gap-3">
       <div class="flex items-start justify-between gap-2">
@@ -253,15 +256,36 @@ export function renderWhatsappHub(waStatus, lastSweepResult) {
           <p class="entry-subtitle">
             ${
               waStatus?.connectedUser
-                ? `Linked: ${escapeHtml(waStatus.connectedUser.name || waStatus.connectedUser.id)}`
-                : waStatus?.targetNumberMasked
-                  ? `Default target: ${escapeHtml(waStatus.targetNumberMasked)}`
-                  : 'Set WHATSAPP_TARGET_NUMBER in .env for self-alerts'
+                ? `Connected As: +${escapeHtml(connectedPhone || waStatus.connectedUser.id)} (${escapeHtml(waStatus.connectedUser.name || 'Linked')})`
+                : 'Scan QR below to link your WhatsApp'
             }
           </p>
         </div>
         <span class="badge ${pillClass}">${escapeHtml(state.toUpperCase())}</span>
       </div>
+
+      <div class="badge-row">
+        <span class="badge ${targetPhone ? 'badge--soon' : 'badge--overdue'}">
+          Send To: ${targetPhone ? `+${escapeHtml(targetPhone)}` : 'Not Configured'}
+        </span>
+        ${
+          connectedPhone
+            ? `<span class="badge badge--ok">Linked: +${escapeHtml(connectedPhone)}</span>`
+            : ''
+        }
+      </div>
+
+      <form id="waTargetForm" class="flex items-center gap-2">
+        <input
+          id="waTargetInput"
+          name="phone"
+          type="text"
+          class="field-input flex-1"
+          placeholder="Send to number (e.g. 923001234567)"
+          value="${escapeHtml(targetPhone)}"
+        />
+        <button type="submit" class="secondary-btn whitespace-nowrap">Save Number</button>
+      </form>
 
       ${
         waStatus?.qrDataUrl

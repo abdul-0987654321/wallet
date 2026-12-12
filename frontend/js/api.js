@@ -52,6 +52,8 @@ export const api = {
   getWhatsappStatus: () => request('/api/whatsapp/status'),
   reconnectWhatsapp: (resetAuth = false) =>
     request('/api/whatsapp/reconnect', { method: 'POST', body: JSON.stringify({ resetAuth }) }),
+  setWhatsappTarget: (phone) =>
+    request('/api/whatsapp/target', { method: 'POST', body: JSON.stringify({ phone }) }),
   sendTestWhatsapp: (message, phone) =>
     request('/api/whatsapp/test', { method: 'POST', body: JSON.stringify({ message, phone }) }),
   runDueCheckNow: (force = false) =>

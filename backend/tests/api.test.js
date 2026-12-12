@@ -27,17 +27,25 @@ async function createTestContext() {
   const sentMessages = [];
 
   const mockWhatsapp = {
+    targetNumber: config.whatsappTargetNumber,
     getStatus: () => ({
       enabled: true,
       state: 'connected',
       qrDataUrl: null,
-      connectedUser: { id: '923001234567@s.whatsapp.net', name: 'Test User' },
-      targetNumberConfigured: true,
+      connectedUser: { id: '923001234567@s.whatsapp.net', phone: '923001234567', name: 'Test User' },
+      targetNumberConfigured: Boolean(mockWhatsapp.targetNumber),
+      targetNumber: mockWhatsapp.targetNumber,
       targetNumberMasked: '9230••••567',
       lastError: null,
     }),
+    setTargetNumber: async (phone) => {
+      const jid = normalizePhoneToJid(phone);
+      if (!jid) throw new Error('Invalid phone');
+      mockWhatsapp.targetNumber = jid.split('@')[0];
+      return mockWhatsapp.getStatus();
+    },
     sendMessage: async (phone, text) => {
-      const msg = { phone: phone || config.whatsappTargetNumber, text, sentAt: new Date().toISOString() };
+      const msg = { phone: phone || mockWhatsapp.targetNumber, text, sentAt: new Date().toISOString() };
       sentMessages.push(msg);
       return { jid: normalizePhoneToJid(msg.phone), messageId: `msg-${sentMessages.length}`, sentAt: msg.sentAt };
     },
@@ -82,6 +90,7 @@ async function api(baseUrl, route, options = {}) {
 
 test('normalizePhoneToJid handles Pakistani local and international formats', () => {
   assert.equal(normalizePhoneToJid('03001234567'), '923001234567@s.whatsapp.net');
+  assert.equal(normalizePhoneToJid('3001234567'), '923001234567@s.whatsapp.net');
   assert.equal(normalizePhoneToJid('+92 321 9876543'), '923219876543@s.whatsapp.net');
   assert.equal(normalizePhoneToJid('923001112233@s.whatsapp.net'), '923001112233@s.whatsapp.net');
   assert.equal(normalizePhoneToJid(''), null);
@@ -213,6 +222,13 @@ test('keep-alive 5-minute ping endpoints and trigger update ping metrics', async
     const healthRes = await api(ctx.baseUrl, '/api/health');
     assert.equal(healthRes.status, 200);
     assert.equal(healthRes.data.ping.totalPings, 1);
+
+    const targetRes = await api(ctx.baseUrl, '/api/whatsapp/target', {
+      method: 'POST',
+      body: JSON.stringify({ phone: '03219876543' }),
+    });
+    assert.equal(targetRes.status, 200);
+    assert.equal(targetRes.data.whatsapp.targetNumber, '923219876543');
   } finally {
     await ctx.cleanup();
   }

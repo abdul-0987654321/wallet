@@ -496,6 +496,7 @@ function renderSheetForm() {
 
   // Custom WhatsApp Reminder form
   const defaultSchedule = toLocalDateTimeInput(Date.now() + 3 * 86400000);
+  const currentTarget = state.health?.whatsapp?.targetNumber;
   els.quickAddForm.innerHTML = `
     <div class="form-field">
       <label class="field-label">Quick Schedule Presets</label>
@@ -512,8 +513,8 @@ function renderSheetForm() {
         <input id="remTitle" name="title" class="field-input" placeholder="e.g., Pay Rent / Call Client" value="${escapeHtml(item.title || '')}" />
       </div>
       <div class="form-field">
-        <label class="field-label" for="remPhone">Recipient (Optional)</label>
-        <input id="remPhone" name="recipient_phone" class="field-input" placeholder="Blank = My WhatsApp" value="${escapeHtml(item.recipient_phone || '')}" />
+        <label class="field-label" for="remPhone">Send To Number (Optional)</label>
+        <input id="remPhone" name="recipient_phone" class="field-input" placeholder="${currentTarget ? `Blank = +${escapeHtml(currentTarget)}` : 'e.g. 923001234567'}" value="${escapeHtml(item.recipient_phone || '')}" />
       </div>
     </div>
     <div class="form-field">
@@ -702,8 +703,8 @@ els.main.addEventListener('click', async (e) => {
       showToast('Reminder deleted.');
       await refreshAll();
     } else if (action === 'wa-test') {
-      await api.sendTestWhatsapp();
-      showToast('Test WhatsApp alert sent!');
+      const res = await api.sendTestWhatsapp();
+      showToast(`Test WhatsApp alert sent to +${res.delivery?.phone || state.health?.whatsapp?.targetNumber || ''}!`);
     } else if (action === 'wa-run-due') {
       const res = await api.runDueCheckNow(true);
       showToast(res.result?.message || 'Due check completed.');
@@ -725,6 +726,20 @@ els.main.addEventListener('click', async (e) => {
       }
       await refreshAll();
     }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
+
+// Delegated submit for WhatsApp target number form inside Alerts tab
+els.main.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'waTargetForm') return;
+  e.preventDefault();
+  const input = document.getElementById('waTargetInput');
+  try {
+    const res = await api.setWhatsappTarget(input?.value || '');
+    showToast(`Send To number saved: +${res.whatsapp?.targetNumber}`);
+    await refreshAll();
   } catch (err) {
     showToast(err.message, true);
   }

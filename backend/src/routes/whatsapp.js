@@ -24,6 +24,15 @@ export function createWhatsappRouter(whatsapp, scheduler) {
   );
 
   router.post(
+    '/target',
+    asyncHandler(async (req, res) => {
+      const phone = req.body?.phone;
+      const status = await whatsapp.setTargetNumber(phone);
+      res.json({ ok: true, whatsapp: status });
+    })
+  );
+
+  router.post(
     '/test',
     asyncHandler(async (req, res) => {
       const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() || null : null;
